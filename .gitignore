@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+mise.local.toml
+.mise.local.toml
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+*.suo
+*.sw?
+
+# Rust / Tauri (see also src-tauri/.gitignore)
+target/
