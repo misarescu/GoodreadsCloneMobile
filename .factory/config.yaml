@@ -7,5 +7,5 @@ dependencies:
   files: [package.json, bun.lock]
   run: bun install --frozen-lockfile
 egress:
-  # Rust and its mobile targets (rustup), and mise's Java (Temurin) metadata.
-  allow: [static.rust-lang.org, mise-java.jdx.dev]
+  # rustup-init (sh.rustup.rs), Rust and its mobile targets (static.rust-lang.org), and mise's Java (Temurin) metadata.
+  allow: [sh.rustup.rs, static.rust-lang.org, mise-java.jdx.dev]
