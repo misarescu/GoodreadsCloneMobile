@@ -1,0 +1,11 @@
+# This repository is a member of Frankie's Goodreads project (M15): its issues,
+# workflows and project settings live in misarescu/Goodreads-Clone, the
+# project's primary repository. A member's own config contributes only what its
+# toolchain needs (Frankie D175): the dependency files warmed into the agents'
+# image, and the hosts its toolchain build downloads from.
+dependencies:
+  files: [package.json, bun.lock]
+  run: bun install --frozen-lockfile
+egress:
+  # Rust and its mobile targets (rustup), and mise's Java (Temurin) metadata.
+  allow: [static.rust-lang.org, mise-java.jdx.dev]

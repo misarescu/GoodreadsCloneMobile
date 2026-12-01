@@ -1,6 +1,5 @@
 [tools]
 bun = "1.4.5"
-cargo-binstall = "1.29.0"
 # JDK for Tauri Android builds (Gradle)
 java = "temurin-21"
 
@@ -52,3 +51,25 @@ run = [
 [tasks.fmt]
 description = "Format Rust code"
 run = "cargo fmt --manifest-path src-tauri/Cargo.toml"
+
+# The factory's command gates (Frankie) run `mise run lint` and `mise run test`
+# in a sandbox without the webkit2gtk system libraries Tauri's Rust crates link
+# against, so they check the frontend and the Rust formatting only. Clippy and
+# the Rust build run in GitHub Actions (.github/workflows/ci.yml), which the
+# factory's merge queue waits for.
+[tasks."deps:frontend"]
+description = "Install JS dependencies from bun.lock"
+run = "bun install --frozen-lockfile"
+
+[tasks.lint]
+description = "Typecheck the frontend and check Rust formatting"
+depends = ["deps:frontend"]
+run = [
+  "bunx tsc --noEmit",
+  "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check",
+]
+
+[tasks.test]
+description = "Run the frontend tests"
+depends = ["deps:frontend"]
+run = "bun test"
