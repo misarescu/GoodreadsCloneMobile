@@ -31,3 +31,18 @@ test("shows each book's review count next to its title", async () => {
     expect(within(item).getByText(expected[i][1])).toBeTruthy();
   });
 });
+
+test("shows a New badge only on books with is_new true", async () => {
+  globalThis.fetch = (async () =>
+    Response.json([
+      { id: 1, title: "Fresh", review_count: 0, is_new: true },
+      { id: 2, title: "Old", review_count: 0, is_new: false },
+      { id: 3, title: "Missing", review_count: 0 },
+    ])) as unknown as typeof fetch;
+  render(<BookList />);
+  await screen.findByText("Fresh");
+  const [fresh, old, missing] = screen.getAllByTestId("book-item");
+  expect(within(fresh).getByText("New")).toBeTruthy();
+  expect(within(old).queryByText("New")).toBeNull();
+  expect(within(missing).queryByText("New")).toBeNull();
+});
