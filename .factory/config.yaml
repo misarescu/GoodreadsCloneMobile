@@ -1,11 +1,22 @@
-# This repository is a member of Frankie's Goodreads project (M15): its issues,
-# workflows and project settings live in misarescu/Goodreads-Clone, the
-# project's primary repository. A member's own config contributes only what its
-# toolchain needs (Frankie D175): the dependency files warmed into the agents'
-# image, and the hosts its toolchain build downloads from.
+# This repository is a member of Frankie's Goodreads project (M15): its issues
+# and project settings (spec approval, budgets, the release agent) live in
+# misarescu/Goodreads-Clone, the project's primary repository. Since D189 and
+# D195 an issue that names this repository (a `Repo: misarescu/GoodreadsCloneMobile`
+# line) runs this repository's own workflow and roles from .factory/, here
+# `mobile-build`, not the primary's. The rest of this file is what the toolchain
+# and the release need (Frankie D175, D185): the dependency files warmed into the
+# agents' image, the hosts its toolchain build downloads from, and its release
+# stage.
+workflow: mobile-build
 dependencies:
   files: [package.json, bun.lock]
   run: bun install --frozen-lockfile
 egress:
   # rustup-init (sh.rustup.rs), Rust and its mobile targets (static.rust-lang.org), and mise's Java (Temurin) metadata.
   allow: [sh.rustup.rs, static.rust-lang.org, mise-java.jdx.dev]
+# A release of the project tags this repository's commit vX.Y.Z and publishes a
+# GitHub Release with the release agent's notes (driver github-releases, D196).
+# The tag starts .github/workflows/release.yml, which attaches the desktop
+# bundles to that release.
+stages:
+  - { name: store, driver: github-releases }

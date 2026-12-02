@@ -1,0 +1,31 @@
+# This repository's own build workflow (Frankie D189, D195), started from the
+# platform's default-build: its issues run it instead of the primary's.
+# Differences from default-build: no preview gate, because the previews are of
+# the Goodreads service, which a change here does not deploy. The command gates
+# run `mise run lint` and `mise run test`, which check the frontend and Rust
+# formatting; clippy and the Rust build run in GitHub Actions (ci.yml), which
+# the merge queue waits for.
+name: mobile-build
+version: 2
+steps:
+  - id: implement
+    agent: { role: coder }
+  - id: checks
+    gate:
+      type: command
+      run: ["mise run lint", "mise run test"]
+      onFail: { goto: implement, maxLoops: 3 }
+  - id: review
+    parallel:
+      - agent: { role: code-reviewer }
+    gate:
+      type: agent-verdict
+      require: all
+      onFail: { goto: implement, maxLoops: 2 }
+  - id: open-change-request
+    action: change-request.open
+  - id: merge
+    action: merge-queue.enqueue
+    # A conflict or a failed check after updating with main goes back to the
+    # coder; the change is then checked and reviewed again (D89).
+    onFail: { goto: implement, maxLoops: 2 }
