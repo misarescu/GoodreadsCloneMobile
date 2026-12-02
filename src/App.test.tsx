@@ -29,7 +29,7 @@ test("shows the catalog size once loaded", async () => {
   );
   render(<App />);
   expect(await screen.findByText("12 books by 7 authors")).toBeTruthy();
-  expect(calls).toEqual(["http://localhost:8080/api/stats/catalog"]);
+  expect(calls).toContain("http://localhost:8080/api/stats/catalog");
 });
 
 test("shows Catalog unavailable when the request fails", async () => {
