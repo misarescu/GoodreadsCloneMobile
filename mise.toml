@@ -73,3 +73,12 @@ run = [
 description = "Run the frontend tests"
 depends = ["deps:frontend"]
 run = "bun test"
+
+# The factory's e2e gate runs `mise run e2e:local` in every repository. The app
+# has no end-to-end suite of its own: it is a client of the Goodreads-Clone API,
+# whose Bruno suite covers GET /api/stats/catalog. Here the gate runs the
+# frontend tests, which render the home screen against a stubbed fetch.
+[tasks."e2e:local"]
+description = "The factory's e2e gate: run the frontend tests (no separate e2e suite)"
+depends = ["deps:frontend"]
+run = "bun test"
