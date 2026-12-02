@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import BookList from "./BookList";
 
 const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
@@ -49,6 +50,7 @@ function App() {
   return (
     <main className="container">
       <p>{text}</p>
+      <BookList />
     </main>
   );
 }
