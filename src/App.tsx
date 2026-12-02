@@ -1,49 +1,54 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
 import "./App.css";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+const API_BASE_URL: string =
+  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+type State =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; books: number; authors: number };
+
+function App() {
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/stats/catalog`);
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const body = await res.json();
+        if (typeof body?.books !== "number" || typeof body?.authors !== "number") {
+          throw new Error("unexpected response");
+        }
+        if (!cancelled) {
+          setState({ status: "ready", books: body.books, authors: body.authors });
+        }
+      } catch {
+        if (!cancelled) setState({ status: "error" });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  let text: string;
+  switch (state.status) {
+    case "loading":
+      text = "Loading…";
+      break;
+    case "error":
+      text = "Catalog unavailable";
+      break;
+    default:
+      text = `${state.books} books by ${state.authors} authors`;
   }
 
   return (
     <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
+      <p>{text}</p>
     </main>
   );
 }

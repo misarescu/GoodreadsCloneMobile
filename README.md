@@ -32,3 +32,8 @@ Mobile builds also need:
 
 [VS Code](https://code.visualstudio.com/) with the extensions in `.vscode/extensions.json`
 (Tauri, rust-analyzer, EditorConfig, mise).
+
+## Configuration
+
+`VITE_API_BASE_URL` sets the API the home screen reads the catalog size from
+(`GET <base>/api/stats/catalog`); it defaults to `http://localhost:8080`.
