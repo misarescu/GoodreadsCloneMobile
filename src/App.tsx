@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import BookList from "./BookList";
-
-const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+import { reviewCountLabel } from "./books";
+import { isEnabled, MOBILE_REVIEW_COUNT } from "./flags";
+import { fetchCatalogStats, type CatalogStats } from "./stats";
 
 type State =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; books: number; authors: number };
+  | ({ status: "ready" } & CatalogStats);
 
 function App() {
   const [state, setState] = useState<State>({ status: "loading" });
@@ -17,15 +17,8 @@ function App() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/stats/catalog`);
-        if (!res.ok) throw new Error(`status ${res.status}`);
-        const body = await res.json();
-        if (typeof body?.books !== "number" || typeof body?.authors !== "number") {
-          throw new Error("unexpected response");
-        }
-        if (!cancelled) {
-          setState({ status: "ready", books: body.books, authors: body.authors });
-        }
+        const stats = await fetchCatalogStats();
+        if (!cancelled) setState({ status: "ready", ...stats });
       } catch {
         if (!cancelled) setState({ status: "error" });
       }
@@ -50,6 +43,11 @@ function App() {
   return (
     <main className="container">
       <p>{text}</p>
+      {state.status === "ready" &&
+        state.reviews !== null &&
+        isEnabled(MOBILE_REVIEW_COUNT) && (
+          <p data-testid="catalog-reviews">{reviewCountLabel(state.reviews)}</p>
+        )}
       <BookList />
     </main>
   );
